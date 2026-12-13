@@ -11,6 +11,7 @@ and [release policy](https://github.com/rustcommons/glibc-abilists/blob/main/doc
 
 ### Repository
 
+- Refresh the fuzz workspace lockfile (transitive cc, getrandom and r-efi updates). No product change.
 - Keep signatures from a newer non-expiring signing subkey verifiable when an
   expired sibling emits KEYEXPIRED; retain checks for the actual expired signer
   and accept its pre-expiry signatures.
