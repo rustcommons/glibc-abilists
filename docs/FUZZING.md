@@ -117,3 +117,12 @@ The isolated workspace metadata and `cargo tree --workspace --locked --offline`
 confirm no new library/collector dependencies. Container execution is validated
 by candidate CI rather than claimed from a local Docker run. Weekly batch and
 post-merge scoring are explicitly separate future observations.
+
+## Builder refresh (2026-12-15)
+
+The builder now pins the official `latest` manifest
+`sha256:556a4635245ff76819ef848bb2247bc8e79d4c0310bf78627f8fe4af6d39da37`.
+Its raw registry response SHA-256 matches the digest; its configuration remains
+linux/amd64 with `RUSTUP_TOOLCHAIN=nightly-2025-09-05`. The PR ClusterFuzzLite
+job must pass before merge. No targets or shipped library inputs change.
+Digest refresh remains manual.
