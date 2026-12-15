@@ -11,6 +11,9 @@ and [release policy](https://github.com/rustcommons/glibc-abilists/blob/main/doc
 
 ### Repository
 
+- Refresh the OSS-Fuzz Rust builder to its 2026-12-15 registry digest, retaining
+  nightly-2025-09-05. Repository-only fuzzing maintenance.
+
 - Refresh the fuzz workspace lockfile (transitive cc, getrandom and r-efi updates). No product change.
 - Keep signatures from a newer non-expiring signing subkey verifiable when an
   expired sibling emits KEYEXPIRED; retain checks for the actual expired signer
