@@ -5,11 +5,20 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import time
 from urllib.parse import urlencode
 
 
 def gh(*args):
     return subprocess.check_output(['gh', *args], text=True)
+
+
+def snapshot(repo, tag):
+    pages = json.loads(gh('api', '--paginate', '--slurp', f'repos/{repo}/releases?per_page=100'))
+    matches = [record for page in pages for record in page if record['tag_name'] == tag]
+    if len(matches) > 1:
+        raise ValueError('Multiple releases have the candidate tag')
+    return matches[0] if matches else None
 
 
 def metadata(release, tag, title, body, commit):
@@ -36,6 +45,20 @@ def release_files(dist, version):
     return {path.name: path for path in files}
 
 
+def created_draft(repo, tag):
+    # GitHub's releases list may lag a successful draft creation. Retry only
+    # absence; API errors, ambiguity and an observed published state fail closed.
+    for delay in (0, 1, 2, 4, 8, 15, 30):
+        if delay:
+            time.sleep(delay)
+        record = snapshot(repo, tag)
+        if record is not None:
+            if not record['draft']:
+                raise ValueError('new release is not a draft')
+            return record
+    raise ValueError('release not found after create (60-second visibility window)')
+
+
 def publish_release(repo, version, commit, notes, dist):
     tag = 'v' + version
     body = notes.read_text(encoding='utf-8')
@@ -51,13 +74,7 @@ def publish_release(repo, version, commit, notes, dist):
     else:
         gh('release', 'create', tag, '--repo', repo, '--draft', '--verify-tag',
            '--target', commit, '--title', title, '--notes-file', str(notes))
-        # Discover drafts through the list, not the tags API. A failed attempt
-        # leaves a draft that a rerun can resume; this is not a polling loop.
-        pages = json.loads(gh('api', '--paginate', '--slurp', endpoint + '?per_page=100'))
-        matches = [item for page in pages for item in page if item['tag_name'] == tag]
-        if len(matches) != 1:
-            raise ValueError('Created draft is not uniquely visible; rerun after investigation')
-        release = matches[0]
+        release = created_draft(repo, tag)
     metadata(release, tag, title, body, commit)
     assets = {asset['name']: asset for asset in release['assets']}
     if len(assets) != len(release['assets']) or set(assets) - files.keys():

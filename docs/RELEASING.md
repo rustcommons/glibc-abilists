@@ -212,3 +212,12 @@ API failure and successful bootstrap/full-verification runs. The old
 [CI warning audit](CI-WARNINGS-20261121.md) remain historical. Their prior
 `dry-run`/`publish` job layout is superseded by gate/build and the six-job flow.
 This adoption creates no tag, package version, publication or GitHub Release.
+
+## Newly created draft visibility
+
+The release helper retries a missing releases-list record after successful draft
+creation with bounded delays (1, 2, 4, 8, 15, 30 seconds). An observed non-draft
+release fails immediately; timeout reports “not found after create” separately.
+API errors and ambiguous tags still fail. Metadata, asset and draft-only mutation
+checks remain mandatory. This retry is confined to confirming a newly created
+draft; a rerun can resume a correct existing draft without replacing assets.
