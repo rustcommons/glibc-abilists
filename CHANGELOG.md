@@ -9,6 +9,10 @@ and [release policy](https://github.com/rustcommons/glibc-abilists/blob/main/doc
 
 ## [Unreleased]
 
+- Retry visibility of newly created GitHub draft releases for up to 60 seconds;
+  distinguish missing drafts from found non-draft releases, preserving all
+  metadata, asset and immutable published-release checks.
+
 ### Repository
 
 - Refresh the OSS-Fuzz Rust builder to its 2026-12-15 registry digest, retaining
